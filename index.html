@@ -1,80 +1,677 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" class="scroll-smooth dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello, Deno</title>
-  <link rel="preload" href="https://demo-styles.deno.deno.net/fonts/Moranga-Regular.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="https://demo-styles.deno.deno.net/fonts/Moranga-Medium.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="https://demo-styles.deno.deno.net/fonts/Recursive_Variable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="https://demo-styles.deno.deno.net/styles.css">
-  <style>
-    img {
-      display: inline-block;
-      vertical-align: middle;
-    }
-  </style>
-</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Education — Online Scientific Calculator & Math Workspace</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2285%22>🎓</text></svg>">
 
-<body>
-    <main>
-      <section>
-        <a href="https://deno.com/deploy">
-        </a>
-      <h1>
-        <p>
-          Hello, Deno!
-        </p>
-      </h1>
-      <p>
-        This little example is being served by <a href="https://deno.com/">Deno</a>.
-        You can run it locally or in porduction on <a href="https://deno.com/deploy">Deno Deploy</a> or other hosting platforms.
-      </p>
-      <ul>
-        <li>Run it locally with<code>deno task dev</code></li>
-        <li>Deploy it to <a href="https://deno.com/deploy">Deno Deploy</a> via the CLI by running<code>deno deploy</code></li>
-        <li>Run it locally and share it publically by running <code>deno deploy --connected</code></li>
-      </ul>
-    </section>
-      <hr>
-    <section>
-      <h2>What's next?</h2>
-      <p>
-        You can clone this example and deploy it to Deno Deploy in just a few clicks
-        <a href="https://app.deno.com/new?clone=https://github.com/denoland/examples&path=hello-world"><img src="https://deno.com/button" alt="Deploy on Deno"/></a>
-      </p>
-      <ul>
-        <li>
-          <a href="https://docs.deno.com/examples">More examples in the Deno Docs</a>
-        </li>
-        <li>
-          <a href="https://deno.com/deploy">Deno Deploy Early Access</a>
-        </li>
-      </ul>
-    </section>
-    </main>
-    <hr>
-    <footer>
-      <section>
-      <ul class="flex-btwn">
-        <li>
-          <a href="https://deno.com">BlueSky</a>
-        </li>
-        <li>
-          <a href="https://deno.com">Twitter</a>
-        </li>
-        <li>
-          <a href="https://deno.com">YouTube</a>
-        </li>
-        <li>
-          <a href="https://deno.com">Newsletter</a>
-        </li>
-        <li>
-          <a href="https://deno.com">Deno</a>
-        </li>
-      </ul>
-      </section>
-    </footer>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b;
+            color: #f4f4f5;
+        }
+        .font-mono-calc {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .calc-btn {
+            transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+            user-select: none;
+        }
+        .calc-btn:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#09090b] text-zinc-100 antialiased selection:bg-zinc-700 selection:text-white">
+
+    <!-- =====================================================================
+         PART 1: PUBLIC ACADEMIC HOMEPAGE ("Education")
+    ====================================================================== -->
+    <div id="public-site">
+
+        <!-- Open Top Navigation -->
+        <header class="sticky top-0 z-20 bg-[#09090b]/85 backdrop-blur-md border-b border-zinc-800/80">
+            <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+                <a href="#" onclick="calcClear(); return false;" class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-950 flex items-center justify-center">
+                        <i class="fa-solid fa-graduation-cap text-sm"></i>
+                    </div>
+                    <span class="text-lg font-semibold tracking-tight text-white">Education</span>
+                </a>
+
+                <nav class="hidden sm:flex items-center gap-8 text-sm font-medium text-zinc-400">
+                    <a href="#calculator" class="hover:text-white transition">Calculator</a>
+                    <a href="#quotes" class="hover:text-white transition">Quotes</a>
+                    <a href="#how-it-works" class="hover:text-white transition">How Calculations Work</a>
+                    <a href="#about" class="hover:text-white transition">About Us</a>
+                </nav>
+
+                <button id="angle-mode-btn" onclick="toggleAngleMode()"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition">
+                    DEG
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero Section: Open Workspace + Scientific Calculator -->
+        <section id="calculator" class="max-w-6xl mx-auto px-6 pt-12 pb-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+                <!-- Left Editorial Intro -->
+                <div class="lg:col-span-5 space-y-5">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-medium">
+                        <i class="fa-solid fa-square-root-variable text-zinc-400"></i> Free Academic Math Utility
+                    </span>
+                    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+                        Precision mathematics, clear and distraction-free.
+                    </h1>
+                    <p class="text-zinc-400 leading-relaxed text-base">
+                        Built for students, educators, and everyday problem solving. Evaluate algebraic expressions, trigonometry, logarithms, and powers directly in your browser with full keyboard support.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-6 text-sm text-zinc-500">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-zinc-300"></i> Instant evaluation
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-zinc-300"></i> DEG / RAD support
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Scientific Calculator Card -->
+                <div class="lg:col-span-7">
+                    <div class="bg-[#121215] rounded-3xl border border-zinc-800 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.8)] p-6 sm:p-8 space-y-5">
+
+                        <!-- LCD Screen -->
+                        <div class="bg-[#09090b] border border-zinc-800 rounded-2xl px-5 py-5 text-right">
+                            <div id="calc-history" class="font-mono-calc text-zinc-500 text-sm h-5 truncate">&nbsp;</div>
+                            <div id="calc-display" class="font-mono-calc text-white text-3xl sm:text-4xl font-semibold tracking-tight mt-1.5 overflow-x-auto whitespace-nowrap">
+                                0
+                            </div>
+                        </div>
+
+                        <!-- 5-Column Keypad -->
+                        <div class="grid grid-cols-5 gap-2.5">
+                            <!-- Row 1 -->
+                            <button onclick="applyTrig('sin')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">sin</button>
+                            <button onclick="applyTrig('cos')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">cos</button>
+                            <button onclick="applyTrig('tan')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">tan</button>
+                            <button onclick="calcClear()" class="calc-btn py-3 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/80 text-red-400 font-semibold text-sm">AC</button>
+                            <button onclick="calcBackspace()" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm" aria-label="Backspace">
+                                <i class="fa-solid fa-delete-left"></i>
+                            </button>
+
+                            <!-- Row 2 -->
+                            <button onclick="applyUnary('log')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">log</button>
+                            <button onclick="applyUnary('ln')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">ln</button>
+                            <button onclick="appendToken('(')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">(</button>
+                            <button onclick="appendToken(')')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">)</button>
+                            <button onclick="appendOperator('/')" class="calc-btn py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/70 text-zinc-200 font-semibold text-base">÷</button>
+
+                            <!-- Row 3 -->
+                            <button onclick="applyUnary('sqrt')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">√</button>
+                            <button onclick="appendDigit('7')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">7</button>
+                            <button onclick="appendDigit('8')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">8</button>
+                            <button onclick="appendDigit('9')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">9</button>
+                            <button onclick="appendOperator('*')" class="calc-btn py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/70 text-zinc-200 font-semibold text-base">×</button>
+
+                            <!-- Row 4 -->
+                            <button onclick="appendOperator('^')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">xʸ</button>
+                            <button onclick="appendDigit('4')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">4</button>
+                            <button onclick="appendDigit('5')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">5</button>
+                            <button onclick="appendDigit('6')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">6</button>
+                            <button onclick="appendOperator('-')" class="calc-btn py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/70 text-zinc-200 font-semibold text-base">−</button>
+
+                            <!-- Row 5 -->
+                            <button onclick="appendConstant('pi')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">π</button>
+                            <button onclick="appendDigit('1')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">1</button>
+                            <button onclick="appendDigit('2')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">2</button>
+                            <button onclick="appendDigit('3')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">3</button>
+                            <button onclick="appendOperator('+')" class="calc-btn py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700/70 text-zinc-200 font-semibold text-base">+</button>
+
+                            <!-- Row 6 -->
+                            <button onclick="appendConstant('e')" class="calc-btn py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/80 text-zinc-400 hover:text-zinc-200 font-medium text-sm">e</button>
+                            <button onclick="toggleSign()" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-medium text-base">±</button>
+                            <button onclick="appendDigit('0')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">0</button>
+                            <button onclick="appendDigit('.')" class="calc-btn py-3 rounded-xl bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-100 font-medium text-base">.</button>
+                            <button onclick="evaluateExpression()" class="calc-btn py-3 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-lg">=</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quotes Section -->
+        <section id="quotes" class="border-y border-zinc-800/80 bg-[#0c0c0e] py-16">
+            <div class="max-w-6xl mx-auto px-6 space-y-8">
+                <div class="max-w-xl">
+                    <h2 class="text-2xl font-bold tracking-tight text-white">Perspectives on Mathematics</h2>
+                    <p class="text-zinc-400 text-sm mt-1">Reflections from thinkers who shaped modern computation and logic.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <blockquote class="p-6 rounded-2xl bg-[#121215] border border-zinc-800/90 space-y-3">
+                        <p class="text-zinc-300 text-sm leading-relaxed">
+                            "Pure mathematics is, in its way, the poetry of logical ideas."
+                        </p>
+                        <footer class="text-xs font-semibold text-zinc-500">— Albert Einstein</footer>
+                    </blockquote>
+
+                    <blockquote class="p-6 rounded-2xl bg-[#121215] border border-zinc-800/90 space-y-3">
+                        <p class="text-zinc-300 text-sm leading-relaxed">
+                            "Mathematics is the language with which God has written the universe."
+                        </p>
+                        <footer class="text-xs font-semibold text-zinc-500">— Galileo Galilei</footer>
+                    </blockquote>
+
+                    <blockquote class="p-6 rounded-2xl bg-[#121215] border border-zinc-800/90 space-y-3">
+                        <p class="text-zinc-300 text-sm leading-relaxed">
+                            "Without mathematics, there's nothing you can do. Everything around you is mathematics."
+                        </p>
+                        <footer class="text-xs font-semibold text-zinc-500">— Shakuntala Devi</footer>
+                    </blockquote>
+                </div>
+            </div>
+        </section>
+
+        <!-- How Calculations Work Section -->
+        <section id="how-it-works" class="max-w-6xl mx-auto px-6 py-20 space-y-10">
+            <div class="max-w-2xl space-y-2">
+                <h2 class="text-2xl font-bold tracking-tight text-white">How Calculations Work</h2>
+                <p class="text-zinc-400 text-sm leading-relaxed">
+                    Understanding the order of operations and floating-point evaluation ensures accurate results across algebra and trigonometry.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="space-y-2.5 p-6 rounded-2xl bg-[#121215] border border-zinc-800/80">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 flex items-center justify-center font-semibold text-sm">1</div>
+                    <h3 class="text-base font-semibold text-white">Order of Operations (PEMDAS)</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Expressions are parsed strictly by mathematical precedence: Parentheses first, followed by Exponents, Multiplication and Division, and finally Addition and Subtraction.
+                    </p>
+                </div>
+
+                <div class="space-y-2.5 p-6 rounded-2xl bg-[#121215] border border-zinc-800/80">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 flex items-center justify-center font-semibold text-sm">2</div>
+                    <h3 class="text-base font-semibold text-white">Degrees vs. Radians</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Trigonometric functions (<code class="text-zinc-200 bg-zinc-900 px-1.5 py-0.5 rounded">sin</code>, <code class="text-zinc-200 bg-zinc-900 px-1.5 py-0.5 rounded">cos</code>, <code class="text-zinc-200 bg-zinc-900 px-1.5 py-0.5 rounded">tan</code>) convert degree inputs by multiplying by <code class="text-zinc-200 bg-zinc-900 px-1.5 py-0.5 rounded">π / 180</code> unless switched to RAD mode.
+                    </p>
+                </div>
+
+                <div class="space-y-2.5 p-6 rounded-2xl bg-[#121215] border border-zinc-800/80">
+                    <div class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 flex items-center justify-center font-semibold text-sm">3</div>
+                    <h3 class="text-base font-semibold text-white">Logarithms & Constants</h3>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Use <code class="text-zinc-200 bg-zinc-900 px-1.5 py-0.5 rounded">log</code> for base-10 common logarithms and <code class="text-zinc-200 bg-zinc-900 px-1.5 py-0.5 rounded">ln</code> for natural logarithms base <code class="text-zinc-200 bg-zinc-900 px-1.5 py-0.5 rounded">e</code> (≈ 2.71828183).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about" class="border-t border-zinc-800/80 bg-[#0c0c0e] py-16">
+            <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                <div class="space-y-3">
+                    <h2 class="text-2xl font-bold tracking-tight text-white">About Education</h2>
+                    <p class="text-zinc-400 text-sm leading-relaxed">
+                        Education was created to provide a fast, lightweight, and clutter-free computational tool for classrooms and independent study. Unlike ad-heavy portals, our workspace loads instantaneously and keeps focus squarely on the numbers.
+                    </p>
+                </div>
+                <div class="bg-[#121215] border border-zinc-800 rounded-2xl p-6 space-y-2 text-sm text-zinc-400">
+                    <div class="font-semibold text-white">Keyboard Shortcuts</div>
+                    <p><span class="font-mono-calc text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded">0–9</span> &amp; <span class="font-mono-calc text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded">+ - * /</span> to enter values</p>
+                    <p><span class="font-mono-calc text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded">Enter</span> or <span class="font-mono-calc text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded">=</span> to calculate result</p>
+                    <p><span class="font-mono-calc text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded">Backspace</span> to delete last digit · <span class="font-mono-calc text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-2 py-0.5 rounded">C</span> to clear</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simple Footer -->
+        <footer class="border-t border-zinc-800/80 py-8 text-center text-xs text-zinc-500">
+            © 2026 Education Math Tools. Built for open learning.
+        </footer>
+    </div>
+
+
+    <!-- =====================================================================
+         PART 2: CLEAN MODERN GAME PORTAL (Unlocks when "34+35" + "=" is entered)
+    ====================================================================== -->
+    <div id="game-portal" class="hidden min-h-screen flex-col bg-[#09090b] text-zinc-100">
+
+        <!-- Clean Top Navigation Bar -->
+        <header class="sticky top-0 z-20 bg-[#121215]/95 backdrop-blur-md border-b border-zinc-800">
+            <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white text-zinc-950 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <span class="text-lg font-bold tracking-tight text-white">Games</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="flex-1 max-w-md">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass text-zinc-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="game-search" type="text" oninput="renderGames()" placeholder="Search games..."
+                            class="w-full pl-9 pr-4 py-2 rounded-xl bg-[#09090b] border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition">
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-2.5">
+                    <button onclick="openMotd()" title="Message of the Day"
+                        class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-regular fa-comment-dots text-sm"></i>
+                    </button>
+                    <button onclick="lockPortal()"
+                        class="px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Exit <kbd class="hidden sm:inline text-[10px] bg-zinc-200 text-zinc-700 px-1.5 py-0.5 rounded ml-1">ESC</kbd></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Game Catalog (4 Square Cards Per Row) -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-10 space-y-6">
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl font-bold tracking-tight text-white">All Games</h1>
+                <span id="game-count" class="text-xs font-medium text-zinc-500"></span>
+            </div>
+
+            <!-- 4-Column Square Game Grid -->
+            <div id="games-grid" class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                <!-- Populated by renderGames() -->
+            </div>
+        </main>
+    </div>
+
+
+    <!-- =====================================================================
+         MINIMALIST MESSAGE OF THE DAY POPUP (Just an X and your editable text)
+    ====================================================================== -->
+    <div id="motd-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs items-center justify-center p-4">
+        <div class="relative w-full max-w-md bg-[#121215] rounded-2xl border border-zinc-800 shadow-2xl p-7">
+            <!-- Simple Close X Button -->
+            <button onclick="closeMotd()" aria-label="Close"
+                class="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 flex items-center justify-center text-xl leading-none transition">
+                &times;
+            </button>
+
+            <!-- EDIT YOUR MESSAGE OF THE DAY WORDS RIGHT HERE -->
+            <p id="motd-text" class="text-zinc-200 text-sm sm:text-base leading-relaxed pr-6">
+                Welcome! New games are being added to the repository soon. Press ESC at any time to return to the calculator.
+            </p>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         FULL-SCREEN GAME IFRAME VIEWER (Loads your GitHub repo game HTML files)
+    ====================================================================== -->
+    <div id="game-player" class="hidden fixed inset-0 z-30 bg-[#09090b] flex-col">
+        <div class="h-14 px-6 bg-[#121215] border-b border-zinc-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span id="player-title" class="font-semibold text-sm text-white">Game</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button onclick="closeGame()" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold transition">
+                    Back to Games
+                </button>
+                <button onclick="lockPortal()" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold transition">
+                    Exit (ESC)
+                </button>
+            </div>
+        </div>
+        <div id="player-stage" class="flex-1 flex items-center justify-center bg-black overflow-hidden">
+            <!-- Game iframe loads here -->
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC
+    ====================================================================== -->
+    <script>
+        /* -------------------------------------------------------------------
+           1. GITHUB REPO GAMES LIST
+           Point `url` to your separate HTML game files in your GitHub repo
+           (e.g., "./games/slope/index.html") and `image` to square thumbnails.
+        ------------------------------------------------------------------- */
+        const GAMES = [
+            {
+                title: "Slope",
+                genre: "Arcade",
+                image: "https://placehold.co/500x500/18181b/e4e4e7?text=Slope",
+                url: "./games/slope/index.html"
+            },
+            {
+                title: "2048",
+                genre: "Puzzle",
+                image: "https://placehold.co/500x500/27272a/f4f4f5?text=2048",
+                url: "./games/2048/index.html"
+            },
+            {
+                title: "Retro Bowl",
+                genre: "Sports",
+                image: "https://placehold.co/500x500/18181b/d4d4d8?text=Retro+Bowl",
+                url: "./games/retro-bowl/index.html"
+            },
+            {
+                title: "Geometry Dash",
+                genre: "Platformer",
+                image: "https://placehold.co/500x500/27272a/e4e4e7?text=Geometry+Dash",
+                url: "./games/geometry-dash/index.html"
+            },
+            {
+                title: "Drift Hunters",
+                genre: "Racing",
+                image: "https://placehold.co/500x500/18181b/f4f4f5?text=Drift+Hunters",
+                url: "./games/drift-hunters/index.html"
+            },
+            {
+                title: "Cookie Clicker",
+                genre: "Idle",
+                image: "https://placehold.co/500x500/27272a/d4d4d8?text=Cookie+Clicker",
+                url: "./games/cookie-clicker/index.html"
+            },
+            {
+                title: "BitLife",
+                genre: "Simulation",
+                image: "https://placehold.co/500x500/18181b/e4e4e7?text=BitLife",
+                url: "./games/bitlife/index.html"
+            },
+            {
+                title: "Subway Surfers",
+                genre: "Runner",
+                image: "https://placehold.co/500x500/27272a/f4f4f5?text=Subway+Surfers",
+                url: "./games/subway-surfers/index.html"
+            }
+        ];
+
+
+        /* -------------------------------------------------------------------
+           2. UNLOCK & PORTAL STATE
+        ------------------------------------------------------------------- */
+        let portalOpen = false;
+        let hasSeenMotd = false;
+
+        function unlockPortal() {
+            portalOpen = true;
+            document.getElementById('public-site').classList.add('hidden');
+            const portal = document.getElementById('game-portal');
+            portal.classList.remove('hidden');
+            portal.classList.add('flex');
+            renderGames();
+
+            if (!hasSeenMotd) {
+                hasSeenMotd = true;
+                openMotd();
+            }
+        }
+
+        function lockPortal() {
+            portalOpen = false;
+            closeGame();
+            closeMotd();
+            const portal = document.getElementById('game-portal');
+            portal.classList.add('hidden');
+            portal.classList.remove('flex');
+            document.getElementById('public-site').classList.remove('hidden');
+            calcClear();
+        }
+
+        function openMotd() {
+            const modal = document.getElementById('motd-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeMotd() {
+            const modal = document.getElementById('motd-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Instant ESC key return to Education calculator
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && portalOpen) {
+                lockPortal();
+            }
+        });
+
+
+        /* -------------------------------------------------------------------
+           3. SCIENTIFIC CALCULATOR ENGINE ("34+35" + "=" UNLOCKS PORTAL)
+        ------------------------------------------------------------------- */
+        let expr = '0';
+        let historyText = '';
+        let isDeg = true;
+        let justEvaluated = false;
+
+        const displayEl = document.getElementById('calc-display');
+        const historyEl = document.getElementById('calc-history');
+
+        function updateDisplay() {
+            displayEl.textContent = expr;
+            historyEl.textContent = historyText || '\u00A0';
+        }
+
+        function appendDigit(d) {
+            if (justEvaluated) {
+                expr = d === '.' ? '0.' : d;
+                justEvaluated = false;
+            } else if (expr === '0' && d !== '.') {
+                expr = d;
+            } else {
+                const lastPart = expr.split(/[\+\-\*\/\^\(\)]/).pop();
+                if (d === '.' && lastPart.includes('.')) return;
+                expr += d;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            justEvaluated = false;
+            if (['+', '-', '*', '/', '^'].includes(expr.slice(-1))) {
+                expr = expr.slice(0, -1) + op;
+            } else {
+                expr += op;
+            }
+            updateDisplay();
+        }
+
+        function appendToken(tok) {
+            expr = (expr === '0' || justEvaluated) ? tok : expr + tok;
+            justEvaluated = false;
+            updateDisplay();
+        }
+
+        function appendConstant(type) {
+            const val = type === 'pi' ? Math.PI.toFixed(8) : Math.E.toFixed(8);
+            expr = (expr === '0' || justEvaluated) ? val : expr + val;
+            justEvaluated = false;
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            if (expr === '0') return;
+            expr = expr.startsWith('-') ? expr.slice(1) : '-' + expr;
+            updateDisplay();
+        }
+
+        function calcClear() {
+            expr = '0';
+            historyText = '';
+            justEvaluated = false;
+            updateDisplay();
+        }
+
+        function calcBackspace() {
+            if (justEvaluated || expr.length <= 1) {
+                expr = '0';
+                justEvaluated = false;
+            } else {
+                expr = expr.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        function toggleAngleMode() {
+            isDeg = !isDeg;
+            document.getElementById('angle-mode-btn').textContent = isDeg ? 'DEG' : 'RAD';
+        }
+
+        function safeEvaluate(raw) {
+            const cleaned = raw.replace(/\^/g, '**');
+            if (!/^[0-9+\-*/().\s*]+$/.test(cleaned)) throw new Error('Invalid');
+            return Function('"use strict"; return (' + cleaned + ')')();
+        }
+
+        function applyTrig(fn) {
+            try {
+                const val = parseFloat(safeEvaluate(expr));
+                const rad = isDeg ? (val * Math.PI) / 180 : val;
+                const res = fn === 'sin' ? Math.sin(rad) : fn === 'cos' ? Math.cos(rad) : Math.tan(rad);
+                historyText = `${fn}(${expr})`;
+                expr = Number(res.toFixed(10)).toString();
+                justEvaluated = true;
+                updateDisplay();
+            } catch {
+                expr = 'Error';
+                justEvaluated = true;
+                updateDisplay();
+            }
+        }
+
+        function applyUnary(fn) {
+            try {
+                const val = parseFloat(safeEvaluate(expr));
+                const res = fn === 'sqrt' ? Math.sqrt(val) : fn === 'log' ? Math.log10(val) : Math.log(val);
+                if (isNaN(res) || !isFinite(res)) throw new Error('Math Error');
+                historyText = `${fn}(${expr})`;
+                expr = Number(res.toFixed(10)).toString();
+                justEvaluated = true;
+                updateDisplay();
+            } catch {
+                expr = 'Error';
+                justEvaluated = true;
+                updateDisplay();
+            }
+        }
+
+        function evaluateExpression() {
+            // Check secret sequence: 34+35 followed by =
+            if (expr.replace(/\s+/g, '') === '34+35') {
+                unlockPortal();
+                return;
+            }
+
+            try {
+                const result = safeEvaluate(expr);
+                if (result === undefined || isNaN(result) || !isFinite(result)) {
+                    historyText = expr;
+                    expr = 'Error';
+                } else {
+                    historyText = `${expr} =`;
+                    expr = Number(Number(result).toFixed(10)).toString();
+                }
+                justEvaluated = true;
+                updateDisplay();
+            } catch {
+                historyText = expr;
+                expr = 'Error';
+                justEvaluated = true;
+                updateDisplay();
+            }
+        }
+
+        // Physical keyboard support on calculator
+        window.addEventListener('keydown', (e) => {
+            if (portalOpen) return;
+            if (/[0-9.]/.test(e.key)) appendDigit(e.key);
+            else if (['+', '-', '*', '/', '^'].includes(e.key)) appendOperator(e.key);
+            else if (e.key === '(' || e.key === ')') appendToken(e.key);
+            else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                evaluateExpression();
+            } else if (e.key === 'Backspace') calcBackspace();
+            else if (e.key.toLowerCase() === 'c') calcClear();
+        });
+
+
+        /* -------------------------------------------------------------------
+           4. 4-COLUMN SQUARE GAME GRID & GITHUB FILE LAUNCHER
+        ------------------------------------------------------------------- */
+        function renderGames() {
+            const grid = document.getElementById('games-grid');
+            const query = (document.getElementById('game-search').value || '').toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = GAMES.filter(g =>
+                g.title.toLowerCase().includes(query) || g.genre.toLowerCase().includes(query)
+            );
+
+            document.getElementById('game-count').textContent = `${filtered.length} titles`;
+
+            filtered.forEach(game => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => launchGame(game);
+                card.className = 'group text-left bg-[#121215] rounded-2xl border border-zinc-800 hover:border-zinc-600 shadow-sm hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col';
+
+                card.innerHTML = `
+                    <div class="w-full aspect-square bg-zinc-900 overflow-hidden relative">
+                        <img src="${game.image}" alt="${game.title}"
+                            onerror="this.src='https://placehold.co/500x500/18181b/a1a1aa?text=${encodeURIComponent(game.title)}'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3.5 flex items-center justify-between gap-2">
+                        <div class="truncate">
+                            <div class="font-semibold text-sm text-zinc-100 group-hover:text-white truncate transition">${game.title}</div>
+                            <div class="text-xs text-zinc-500 mt-0.5">${game.genre}</div>
+                        </div>
+                        <span class="w-7 h-7 rounded-full bg-zinc-900 group-hover:bg-white text-zinc-400 group-hover:text-zinc-950 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function launchGame(game) {
+            const player = document.getElementById('game-player');
+            const stage = document.getElementById('player-stage');
+            document.getElementById('player-title').textContent = game.title;
+
+            stage.innerHTML = `
+                <iframe src="${game.url}" class="w-full h-full border-0 bg-black" allowfullscreen></iframe>
+            `;
+
+            player.classList.remove('hidden');
+            player.classList.add('flex');
+           }
+
+        function closeGame() {
+            const player = document.getElementById('game-player');
+            document.getElementById('player-stage').innerHTML = '';
+            player.classList.add('hidden');
+            player.classList.remove('flex');
+        }
+    </script>
 </body>
 </html>

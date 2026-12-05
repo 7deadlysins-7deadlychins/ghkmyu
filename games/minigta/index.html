@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Mini GTA 6 — Vice City Mini</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e14; font-family: 'Segoe UI', system-ui, sans-serif; }
+      #app { position: fixed; inset: 0; }
+      canvas#game { display: block; width: 100%; height: 100%; }
+
+      /* ---------- HUD ---------- */
+      #hud { position: fixed; inset: 0; pointer-events: none; color: #fff; text-shadow: 0 1px 2px #000; user-select: none; }
+
+      #crosshair {
+        position: absolute; left: 50%; top: 50%; width: 18px; height: 18px;
+        transform: translate(-50%, -50%); opacity: 0.85;
+      }
+      #crosshair::before, #crosshair::after {
+        content: ''; position: absolute; background: #fff;
+      }
+      #crosshair::before { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
+      #crosshair::after { top: 50%; left: 0; height: 2px; width: 100%; transform: translateY(-50%); }
+
+      .panel { position: absolute; }
+      #stats { left: 18px; bottom: 18px; width: 240px; }
+      .bar { height: 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 7px; overflow: hidden; margin-bottom: 6px; background: rgba(0,0,0,.35); }
+      .bar > span { display: block; height: 100%; width: 100%; transition: width .15s linear; }
+      #healthFill { background: linear-gradient(90deg,#ff3b3b,#ff7a7a); }
+      #armorFill { background: linear-gradient(90deg,#3b9bff,#7ac4ff); }
+      #money { font-size: 20px; font-weight: 700; color: #ffd34d; }
+      #weapon { font-size: 14px; opacity: .9; margin-top: 2px; }
+
+      #wanted { right: 18px; top: 16px; text-align: right; font-size: 26px; letter-spacing: 2px; }
+      #wanted .star { color: #ffd34d; }
+      #wanted .empty { color: rgba(255,255,255,.25); }
+
+      #mission { left: 50%; top: 14px; transform: translateX(-50%); text-align: center; max-width: 70%; }
+      #mission .title { font-size: 15px; font-weight: 700; color: #ffd34d; }
+      #mission .obj { font-size: 13px; opacity: .92; }
+
+      #hint { left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 13px; opacity: .8; text-align: center; }
+
+      #minimap { position: absolute; right: 16px; bottom: 16px; width: 180px; height: 180px; border: 2px solid rgba(255,255,255,.4); border-radius: 8px; background: rgba(10,14,20,.55); }
+
+      #toast { position: absolute; left: 50%; top: 38%; transform: translateX(-50%); font-size: 22px; font-weight: 800; color: #fff; opacity: 0; transition: opacity .3s; text-align: center; }
+
+      #overlay {
+        position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 30%, #1b2740, #070a10); color: #fff; z-index: 50;
+        flex-direction: column; gap: 14px; text-align: center; padding: 24px;
+      }
+      #overlay h1 { font-size: 40px; letter-spacing: 1px; }
+      #overlay h1 span { color: #ffd34d; }
+      #overlay p { opacity: .85; max-width: 520px; line-height: 1.5; }
+      #overlay button {
+        pointer-events: auto; cursor: pointer; border: none; border-radius: 10px; padding: 12px 26px;
+        font-size: 16px; font-weight: 700; background: #ffd34d; color: #111; margin-top: 6px;
+      }
+      #overlay .keys { font-size: 13px; opacity: .7; line-height: 1.7; }
+      .hidden { display: none !important; }
+
+      /* ---------- Mobile touch controls ---------- */
+      #touch { position: fixed; inset: 0; z-index: 40; pointer-events: none; display: none; }
+      #touch.active { display: block; }
+      .touch-btn {
+        position: absolute; pointer-events: auto; width: 64px; height: 64px; border-radius: 50%;
+        background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.45); color: #fff;
+        font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+        user-select: none; -webkit-user-select: none; touch-action: none; backdrop-filter: blur(2px);
+      }
+      .touch-btn:active { background: rgba(255,211,77,.5); }
+      #btnEnter { right: 18px; bottom: 200px; }
+      #btnJump  { right: 96px; bottom: 150px; }
+      #btnFire  { right: 18px; bottom: 110px; background: rgba(255,80,80,.35); }
+      #btnBrake { right: 96px; bottom: 60px; }
+      #btnWeapon{ right: 18px; bottom: 30px; width: 56px; height: 56px; }
+
+      /* movement joystick (left) */
+      #joyBase {
+        position: absolute; left: 28px; bottom: 28px; width: 130px; height: 130px; border-radius: 50%;
+        background: rgba(255,255,255,.10); border: 2px solid rgba(255,255,255,.3); pointer-events: auto;
+        touch-action: none;
+      }
+      #joyKnob {
+        position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+        border-radius: 50%; background: rgba(255,255,255,.45); border: 2px solid rgba(255,255,255,.7);
+      }
+      /* look pad (right half) */
+      #lookPad {
+        position: absolute; right: 0; top: 0; width: 50%; height: 100%; pointer-events: auto; touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+
+      <div id="hud" class="hidden">
+        <div id="crosshair"></div>
+
+        <div id="stats" class="panel">
+          <div class="bar"><span id="healthFill"></span></div>
+          <div class="bar"><span id="armorFill"></span></div>
+          <div id="money">$0</div>
+          <div id="weapon">Fist</div>
+        </div>
+
+        <div id="wanted" class="panel"></div>
+
+        <div id="mission" class="panel">
+          <div class="title"></div>
+          <div class="obj"></div>
+        </div>
+
+        <div id="hint" class="panel">WASD move · Mouse look · Click to lock mouse · E / ENTER enter car (push out driver) · E exit · F action · 1-4 weapons · R reload · Space jump · Ctrl run</div>
+
+        <canvas id="minimap" width="180" height="180"></canvas>
+
+        <div id="toast"></div>
+      </div>
+
+      <!-- Mobile touch controls (shown on touch devices) -->
+      <div id="touch">
+        <div id="joyBase"><div id="joyKnob"></div></div>
+        <div id="lookPad"></div>
+        <div id="btnEnter" class="touch-btn">ENTER</div>
+        <div id="btnJump" class="touch-btn">JUMP</div>
+        <div id="btnFire" class="touch-btn">FIRE</div>
+        <div id="btnBrake" class="touch-btn">BRK</div>
+        <div id="btnWeapon" class="touch-btn">WP</div>
+      </div>
+
+      <div id="overlay">
+        <h1>MINI <span>GTA 6</span></h1>
+        <p>A tiny open-world driving &amp; shooting sandbox. Explore the city, steal cars, cause chaos, and outrun the cops.</p>
+        <div class="keys">
+          WASD — move &nbsp;·&nbsp; Mouse — look &nbsp;·&nbsp; Click — lock mouse<br/>
+          E — enter / exit vehicle &nbsp;·&nbsp; F — action / interact<br/>
+          1-3 — switch weapon &nbsp;·&nbsp; R — reload &nbsp;·&nbsp; Space — jump &nbsp;·&nbsp; Left Click — shoot
+        </div>
+        <button id="startBtn">START GAME</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

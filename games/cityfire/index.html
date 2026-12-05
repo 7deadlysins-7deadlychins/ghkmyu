@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CITYFIRE</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🔥</text></svg>">
+<link rel="stylesheet" href="/styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/addons/": "/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="canvas"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <!-- crosshair -->
+    <div id="crosshair">
+      <span class="ch ch-t"></span><span class="ch ch-b"></span>
+      <span class="ch ch-l"></span><span class="ch ch-r"></span>
+      <span class="ch-dot"></span>
+    </div>
+    <div id="hitmarker"></div>
+
+    <!-- damage vignette + flash -->
+    <div id="vignette"></div>
+    <div id="lowhealth"></div>
+    <div id="dmg-dir"></div>
+
+    <!-- bottom-left: health / armor -->
+    <div id="vitals">
+      <div class="bar-row">
+        <span class="bar-ico">&#10011;</span>
+        <div class="bar"><div id="health-fill" class="fill health"></div></div>
+        <span id="health-num" class="bar-num">100</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-ico">&#9096;</span>
+        <div class="bar"><div id="armor-fill" class="fill armor"></div></div>
+        <span id="armor-num" class="bar-num">0</span>
+      </div>
+      <div id="speedo" class="hidden"><span id="speed-num">0</span><small>KM/H</small>
+        <div class="bar thin"><div id="vehicle-fill" class="fill vehicle"></div></div>
+      </div>
+    </div>
+
+    <!-- bottom-right: weapon -->
+    <div id="weaponbox">
+      <div id="weapon-name">PISTOL</div>
+      <div id="ammo"><span id="ammo-mag">12</span><span id="ammo-sep">/</span><span id="ammo-res">60</span></div>
+      <div id="weapon-slots"></div>
+      <div id="reload-hint" class="hidden">PRESS R TO RELOAD</div>
+    </div>
+
+    <!-- top-right: money + stars -->
+    <div id="topright">
+      <div id="money">$500</div>
+      <div id="stars"></div>
+      <div id="wanted-note" class="hidden">EVADING</div>
+    </div>
+
+    <!-- top-left: mission -->
+    <div id="mission-panel" class="hidden">
+      <div id="mission-title">MISSION</div>
+      <div id="mission-objective">Objective</div>
+      <div id="mission-dist"></div>
+    </div>
+
+    <!-- radar -->
+    <div id="radar">
+      <canvas id="radar-canvas" width="320" height="320"></canvas>
+      <div id="radar-ring"></div>
+      <div id="radar-north">N</div>
+    </div>
+
+    <!-- centre bottom prompts -->
+    <div id="interact-prompt" class="hidden"></div>
+    <div id="toast-wrap"></div>
+    <div id="subtitle" class="hidden"></div>
+  </div>
+
+  <!-- ============ FULL MAP ============ -->
+  <div id="map-screen" class="overlay hidden">
+    <div class="panel wide">
+      <h2>CITYFIRE &mdash; DISTRICT MAP</h2>
+      <canvas id="map-canvas" width="760" height="760"></canvas>
+      <div class="map-legend">
+        <span><i style="background:#63d2ff"></i>You</span>
+        <span><i style="background:#ffd23f"></i>Objective</span>
+        <span><i style="background:#ff4d5a"></i>Police</span>
+        <span><i style="background:#7bff8f"></i>Gun Shop</span>
+        <span><i style="background:#c58cff"></i>Safe House</span>
+        <span><i style="background:#ff9a3c"></i>Store / Garage</span>
+      </div>
+      <p class="dim">Press <b>M</b> to close</p>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="panel">
+      <h1 class="logo">CITY<span>FIRE</span></h1>
+      <div id="pause-tabs">
+        <button class="tab active" data-tab="menu">MENU</button>
+        <button class="tab" data-tab="controls">CONTROLS</button>
+        <button class="tab" data-tab="settings">SETTINGS</button>
+      </div>
+
+      <div class="tab-page" data-page="menu">
+        <button class="btn primary" id="btn-resume">RESUME</button>
+        <button class="btn" id="btn-save">SAVE GAME</button>
+        <button class="btn" id="btn-load">LOAD GAME</button>
+        <button class="btn danger" id="btn-restart">RESTART</button>
+        <p class="dim" id="save-status"></p>
+      </div>
+
+      <div class="tab-page hidden" data-page="controls">
+        <div class="controls-grid">
+          <b>WASD</b><span>Move</span>
+          <b>Mouse</b><span>Look / Aim</span>
+          <b>Left Mouse</b><span>Fire</span>
+          <b>Right Mouse</b><span>Aim down sights</span>
+          <b>Shift</b><span>Sprint</span>
+          <b>Space</b><span>Jump / Handbrake in car</span>
+          <b>C / Ctrl</b><span>Crouch</span>
+          <b>E</b><span>Interact (shops, pickups)</span>
+          <b>F</b><span>Enter / exit vehicle</span>
+          <b>R</b><span>Reload</span>
+          <b>1 2 3 4</b><span>Weapon slots</span>
+          <b>Q</b><span>Last weapon</span>
+          <b>Wheel</b><span>Cycle weapons</span>
+          <b>Tab</b><span>Inventory</span>
+          <b>M</b><span>Map</span>
+          <b>V</b><span>Vehicle camera toggle</span>
+          <b>H</b><span>Horn</span>
+          <b>Esc</b><span>Pause</span>
+        </div>
+      </div>
+
+      <div class="tab-page hidden" data-page="settings">
+        <label class="setting">Mouse sensitivity <output id="out-sens">1.00</output>
+          <input type="range" id="set-sens" min="0.2" max="3" step="0.05" value="1"></label>
+        <label class="setting">Master volume <output id="out-vol">70%</output>
+          <input type="range" id="set-vol" min="0" max="1" step="0.05" value="0.7"></label>
+        <label class="setting">Field of view <output id="out-fov">78</output>
+          <input type="range" id="set-fov" min="60" max="110" step="1" value="78"></label>
+        <label class="setting">Graphics quality
+          <select id="set-quality">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select></label>
+        <label class="setting inline"><input type="checkbox" id="set-bob" checked> Camera head bob</label>
+        <label class="setting inline"><input type="checkbox" id="set-invert"> Invert mouse Y</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ INVENTORY ============ -->
+  <div id="inv-screen" class="overlay hidden">
+    <div class="panel">
+      <h2>INVENTORY</h2>
+      <div id="inv-list"></div>
+      <p class="dim">Press <b>Tab</b> to close</p>
+    </div>
+  </div>
+
+  <!-- ============ SHOP ============ -->
+  <div id="shop-screen" class="overlay hidden">
+    <div class="panel wide">
+      <h2 id="shop-title">AMMU-CITY</h2>
+      <div class="shop-head"><span>Your money:</span> <b id="shop-money">$500</b></div>
+      <div id="shop-list"></div>
+      <p class="dim">Press <b>E</b> or <b>Esc</b> to leave</p>
+    </div>
+  </div>
+
+  <!-- ============ DEATH ============ -->
+  <div id="death-screen" class="overlay hidden">
+    <div class="death-inner">
+      <h1>WASTED</h1>
+      <p id="death-sub">You lost $0</p>
+      <button class="btn primary" id="btn-respawn">RESPAWN</button>
+    </div>
+  </div>
+
+  <!-- ============ MISSION BANNER ============ -->
+  <div id="banner" class="hidden"><h2 id="banner-title"></h2><p id="banner-sub"></p></div>
+
+  <!-- ============ START / LOADING ============ -->
+  <div id="start-screen" class="overlay">
+    <div class="panel start">
+      <h1 class="logo big">CITY<span>FIRE</span></h1>
+      <p class="tag">An open world is a loaded weapon.</p>
+      <div id="loading-wrap"><div id="loading-bar"></div></div>
+      <p id="loading-text">Booting engine&hellip;</p>
+      <div id="start-actions" class="hidden">
+        <button class="btn primary" id="btn-play">NEW GAME</button>
+        <button class="btn" id="btn-continue">CONTINUE</button>
+        <ul class="hints">
+          <li><b>WASD</b> move &middot; <b>Mouse</b> look &middot; <b>Shift</b> sprint &middot; <b>Space</b> jump</li>
+          <li><b>Left Mouse</b> fire &middot; <b>R</b> reload &middot; <b>1-4</b> weapons &middot; <b>F</b> vehicles</li>
+          <li><b>E</b> interact &middot; <b>M</b> map &middot; <b>Tab</b> inventory &middot; <b>Esc</b> pause</li>
+        </ul>
+        <p class="dim">Click the screen to capture the mouse. Yellow markers start missions.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="fatal" class="overlay hidden"><div class="panel"><h2>ENGINE ERROR</h2><pre id="fatal-msg"></pre></div></div>
+</div>
+
+<script type="module">
+  // Surface any hard failure instead of a black screen.
+  const showFatal = (msg) => {
+    const el = document.getElementById('fatal');
+    const box = document.getElementById('fatal-msg');
+    if (!el || !box) return;
+    el.classList.remove('hidden');
+    box.textContent = String(msg);
+  };
+  window.addEventListener('error', (e) => {
+    if (e.message && /ResizeObserver/.test(e.message)) return;
+    showFatal((e.error && e.error.stack) || e.message);
+  });
+  window.addEventListener('unhandledrejection', (e) => showFatal(e.reason?.stack || e.reason));
+
+  import('/src/main.js').catch((err) => {
+    showFatal(
+      'Failed to load the game modules.\n\n' + (err?.message || err) +
+      '\n\nIf this mentions "three", run `npm install` in the project folder and reload.'
+    );
+  });
+</script>
+</body>
+</html>

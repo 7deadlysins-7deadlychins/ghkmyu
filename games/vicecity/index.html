@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VICE — Talk to Your Game | AI Game Engine</title>
+
+    <!-- Primary meta -->
+    <meta
+      name="description"
+      content="Talk to your game and it rewrites itself live. An AI Game Master engine in the browser: type plain English, watch the open world obey. Three.js, no build step."
+    />
+    <meta name="theme-color" content="#ff3ea5" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sumitaich1998.github.io/ai-game-engine/" />
+    <meta property="og:title" content="AI Game Engine — talk to your game, it rewrites itself live" />
+    <meta
+      property="og:description"
+      content="Type plain English while you play and the world obeys: spawn a T-Rex, repaint the city, drop a Taj Mahal, give a lion a mind of its own. Ships with VICE, a neon open-world playground."
+    />
+    <meta
+      property="og:image"
+      content="https://sumitaich1998.github.io/ai-game-engine/assets/banner.svg"
+    />
+    <meta
+      property="og:image:alt"
+      content="AI Game Engine - talk to your game and it rewrites itself live"
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AI Game Engine — talk to your game, it rewrites itself live" />
+    <meta
+      name="twitter:description"
+      content="Type plain English while you play and the world obeys: spawn a T-Rex, repaint the city, drop a Taj Mahal, give a lion a mind of its own. Ships with VICE, a neon open-world playground."
+    />
+    <meta
+      name="twitter:image"
+      content="https://sumitaich1998.github.io/ai-game-engine/assets/banner.svg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="AI Game Engine - talk to your game and it rewrites itself live"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Monoton&family=Orbitron:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Loading screen -->
+    <div id="loader">
+      <div class="loader-inner">
+        <h1 class="logo">VICE</h1>
+        <p class="tagline">A Sunset City, In Your Browser</p>
+        <div class="bar"><div class="bar-fill" id="bar-fill"></div></div>
+        <p class="hint" id="loader-hint">Booting engine...</p>
+      </div>
+    </div>
+
+    <!-- Start screen -->
+    <div id="start" class="hidden">
+      <div class="start-inner">
+        <h1 class="logo big">VICE</h1>
+        <p class="tagline">Open world. Sunset forever.</p>
+        <div class="controls-card">
+          <h3>Controls</h3>
+          <ul>
+            <li><b>W A S D</b> — Move / Drive</li>
+            <li><b>Mouse</b> — Look around</li>
+            <li><b>Shift</b> — Sprint / Boost</li>
+            <li><b>Space</b> — Jump / Handbrake</li>
+            <li><b>F</b> — Enter / Exit vehicle</li>
+            <li><b>C</b> — Toggle camera (1st/3rd person)</li>
+            <li><b>R</b> — Respawn / Flip car</li>
+            <li><b>ESC</b> — Release mouse</li>
+          </ul>
+        </div>
+        <div class="quality">
+          <span class="qlbl">Graphics</span>
+          <div class="qrow" id="quality-row">
+            <button class="q-btn selected" data-quality="low">LOW</button>
+            <button class="q-btn" data-quality="med">MEDIUM</button>
+            <button class="q-btn" data-quality="high">HIGH</button>
+          </div>
+          <p class="qhint">Stay on LOW if your laptop slows down.</p>
+        </div>
+        <button id="play-btn">DRIVE INTO THE SUNSET</button>
+      </div>
+    </div>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <div id="hud-top-left">
+        <div class="brand">VICE</div>
+        <div id="status-line">On foot</div>
+      </div>
+
+      <div id="hud-top-right">
+        <div class="clock"><span id="clock-time">19:42</span></div>
+        <div class="stat"><span class="lbl">Cash</span> $<span id="cash">0</span></div>
+        <div class="stat"><span class="lbl">Wanted</span> <span id="stars">—</span></div>
+      </div>
+
+      <div id="hud-bottom-left">
+        <div class="bar-wrap">
+          <span class="bar-lbl">HEALTH</span>
+          <div class="bar small"><div class="bar-fill health" id="health-fill"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <span class="bar-lbl">ARMOR</span>
+          <div class="bar small"><div class="bar-fill armor" id="armor-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="hud-bottom-right">
+        <div id="speedo" class="hidden">
+          <div class="speedo-num"><span id="speed-num">0</span><span class="unit">MPH</span></div>
+          <div class="gear">Gear <span id="gear">D</span></div>
+        </div>
+        <canvas id="minimap" width="180" height="180"></canvas>
+      </div>
+
+      <div id="prompt" class="prompt hidden">
+        Press <b>F</b> to enter vehicle
+      </div>
+
+      <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <!-- AI Game Master console (populated by src/agent_console.js) -->
+    <div id="agent-console" class="agent-console hidden"></div>
+
+    <div id="errlog" class="errlog hidden"></div>
+
+    <canvas id="game"></canvas>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

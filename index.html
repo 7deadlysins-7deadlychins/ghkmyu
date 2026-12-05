@@ -585,7 +585,7 @@
         window.addEventListener("keydown", (e) => {
             if (portalOpen) return;
             if (/[0-9.]/.test(e.key)) appendDigit(e.key);
-            else if (["+", "-", "*", "/","^"].includes(e.key)) appendOperator(e.key);
+            else if (["+", "-", "*", "/", "^"].includes(e.key)) appendOperator(e.key);
             else if (e.key === "(" || e.key === ")") appendToken(e.key);
             else if (e.key === "Enter" || e.key === "=") {
                 e.preventDefault();
@@ -600,4 +600,4 @@
         }
     </script>
 </body>
-</html> 
+</html>

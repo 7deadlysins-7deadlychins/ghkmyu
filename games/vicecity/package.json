@@ -1,0 +1,42 @@
+{
+  "name": "ai-game-engine",
+  "version": "1.0.0",
+  "description": "Talk to your game and it rewrites itself live. An AI Game Master engine for the browser: plain-English prompts become live world mutations, and NPCs get persistent AI brains. Ships with VICE, a neon GTA-style open-world playground built on Three.js. No build step, no assets, no install.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://sumitaich1998.github.io/ai-game-engine/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sumitaich1998/ai-game-engine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sumitaich1998/ai-game-engine/issues"
+  },
+  "author": "VICE contributors",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "npx --yes serve@14 -l 5173 .",
+    "dev": "npx --yes serve@14 -l 5173 .",
+    "bridge": "node server/bridge.mjs"
+  },
+  "keywords": [
+    "ai",
+    "ai-game-master",
+    "ai-agent",
+    "llm",
+    "ai-npc",
+    "generative-ai",
+    "game-engine",
+    "threejs",
+    "webgl",
+    "game",
+    "open-world",
+    "browser-game",
+    "javascript",
+    "no-build",
+    "procedural-generation",
+    "synthwave"
+  ]
+}

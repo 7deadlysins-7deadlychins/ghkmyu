@@ -1,0 +1,97 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Stamp build version (git hash)
+        run: node tools/write_version.js
+
+      - name: Verify game files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f assets/districts.json
+          test -f lib/three.module.js
+          test -f src/main.js
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r index.html style.css src assets lib _site/
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      # the same assembled build is reused by the itch.io release job below
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-site
+          path: _site
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ------------------------------------------------------------------ itch.io
+  # Releases the browser build to https://imdonix.itch.io/lsr (channel: html5).
+  # Requires a repo secret named ITCH_IO_API holding your itch.io API key
+  # (Settings -> Secrets and variables -> Actions -> New repository secret).
+  itch:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: game-site
+          path: _site
+
+      - name: Install butler (itch.io CLI)
+        run: |
+          curl -L -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q -o butler.zip -d butler
+          chmod +x butler/butler
+          butler/butler -V
+
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.ITCH_IO_API }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::Missing ITCH_IO_API secret — add your itch.io API key in repo secrets."
+            exit 1
+          fi
+          butler/butler push _site imdonix/lsr:html5 --userversion "${GITHUB_REF_NAME}-${GITHUB_SHA::7}"

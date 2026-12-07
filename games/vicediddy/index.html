@@ -62,13 +62,16 @@ button {
     <button onclick="goFullscreen()">⛶ Fullscreen</button>
 </header>
 
+
 <iframe
     id="game"
-    src="https://mathlibassets.calcmath.net/embed/vice-city/index.html?fullscreen=0&sc=1"
+    src="https://mathlibassets.calcmath.net/embed/vice-city/index.html?fullscreen=0&sc=1&utm_source=chatgpt.com"
     allow="autoplay; fullscreen; gamepad"
     allowfullscreen
-    referrerpolicy="origin">
+    referrerpolicy="origin"
+    style="width:100%; height:calc(100vh - 55px); border:0;">
 </iframe>
+
 
 <script>
 function goFullscreen() {
